@@ -1,107 +1,97 @@
 ---
-import type { ImageMetadata } from "astro";
 import Plate from "./Plate.astro";
 import ProseBody from "./ProseBody.astro";
+import RichText from "./RichText.astro";
+import type { ImageBlock, StoryPart } from "../content";
 
 interface Props {
   title: string;
   lead?: string;
-  paragraphs: string[];
-  proseSplitAfter?: number;
-  images: ImageMetadata[];
+  parts: StoryPart[];
   imageAlt: string;
-  imageObjectPosition?: string;
-  galleryLayout?: "strip" | "sidebar";
+  headingLevel?: "h1" | "h2";
 }
 
-const {
-  title,
-  lead,
-  paragraphs,
-  proseSplitAfter,
-  images,
-  imageAlt,
-  imageObjectPosition,
-  galleryLayout = "strip",
-} = Astro.props;
-const bottom = images.slice(2, 4);
-const split = bottom.length > 0;
-const midpoint =
-  proseSplitAfter ??
-  (split ? Math.ceil(paragraphs.length / 2) : paragraphs.length);
-const opening = paragraphs.slice(0, midpoint);
-const closing = paragraphs.slice(midpoint);
-const sidebar = galleryLayout === "sidebar";
+const { title, lead, parts, imageAlt, headingLevel = "h1" } = Astro.props;
+const Heading = headingLevel;
+
+const aspectByLayout = {
+  four: "grid",
+  three: "grid",
+  two: "grid",
+  gallery: "grid",
+  single: "wide",
+} as const;
+
+function isImages(part: StoryPart): part is ImageBlock {
+  return part.kind === "images";
+}
+
+let imageIndex = 0;
 ---
 
-<article class:list={["story", "page", sidebar && "story--sidebar"]}>
+<article class="story">
+  <Heading class="story-heading title font-display text-title" data-reveal>{title}</Heading>
   {
-    sidebar ? (
-      <div class="story-sidebar-copy">
-        <h1 class="story-heading title font-display text-title" data-reveal>{title}</h1>
-        {
-          lead ? (
-            <p class="story-lead body text-body" data-reveal>
-              {lead}
-            </p>
-          ) : null
-        }
-        <div class="story-body">
-          <div class="story-prose">
-            <ProseBody paragraphs={opening} />
-          </div>
-          {
-            closing.length ? (
-              <div class="story-prose story-prose--rest">
-                <ProseBody paragraphs={closing} />
-              </div>
-            ) : null
-          }
-        </div>
-      </div>
-    ) : (
-      <>
-        <h1 class="story-heading title font-display text-title" data-reveal>{title}</h1>
-        {
-          lead ? (
-            <p class="story-lead body text-body" data-reveal>
-              {lead}
-            </p>
-          ) : null
-        }
-      </>
-    )
+    lead ? (
+      <p class="story-lead body text-body" data-reveal>
+        <RichText text={lead} />
+      </p>
+    ) : null
   }
-  <div class="story-gallery">
+  <div class="story-parts">
     {
-      images.map((src, index) => (
-        <div class="story-figure">
-          <Plate
-            src={src}
-            alt={`${imageAlt}, fotografie ${index + 1}`}
-            aspect="grid"
-            sizes="(min-width: 48rem) 22vw, 46vw"
-            lightbox
-            objectPosition={imageObjectPosition}
-          />
-        </div>
-      ))
+      parts.map((part) => {
+        if (part.kind === "text") {
+          return (
+            <div class="story-prose">
+              <ProseBody paragraphs={part.paragraphs} />
+            </div>
+          );
+        }
+
+        if (part.kind === "list") {
+          return (
+            <div class="story-list" data-reveal>
+              <h3 class="story-list-title font-display text-plate">{part.title}</h3>
+              <ul class="story-list-items text-body">
+                {part.items.map((item) => (
+                  <li>
+                    <RichText text={item} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        }
+
+        if (!isImages(part)) return null;
+
+        return (
+          <div class:list={["media-block", `media-block--${part.layout}`]}>
+            {part.images.map((src) => {
+              imageIndex += 1;
+              const index = imageIndex;
+              return (
+                <div class="story-figure">
+                  <Plate
+                    src={src}
+                    alt={`${imageAlt}, fotografie ${index}`}
+                    aspect={aspectByLayout[part.layout]}
+                    sizes={
+                      part.layout === "single" || part.layout === "gallery"
+                        ? "100vw"
+                        : "(min-width: 48rem) 32vw, 50vw"
+                    }
+                    lightbox
+                    objectPosition={part.objectPosition}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        );
+      })
     }
   </div>
-  {
-    sidebar ? null : (
-      <div class="story-body">
-        <div class="story-prose">
-          <ProseBody paragraphs={opening} />
-        </div>
-        {
-          closing.length ? (
-            <div class="story-prose story-prose--rest">
-              <ProseBody paragraphs={closing} />
-            </div>
-          ) : null
-        }
-      </div>
-    )
-  }
 </article>

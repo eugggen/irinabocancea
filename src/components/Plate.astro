@@ -6,7 +6,7 @@ interface Props {
   src: ImageMetadata;
   alt: string;
   sizes: string;
-  aspect?: "landscape" | "portrait" | "grid";
+  aspect?: "landscape" | "portrait" | "grid" | "wide";
   lightbox?: boolean;
   objectPosition?: string;
 }
@@ -19,6 +19,7 @@ const { src, alt, sizes, aspect = "landscape", lightbox = false, objectPosition 
     "plate-frame",
     aspect === "portrait" && "plate-frame--portrait",
     aspect === "grid" && "plate-frame--grid",
+    aspect === "wide" && "plate-frame--wide",
     lightbox && "plate-frame--lightbox",
   ]}
   data-reveal-image
@@ -29,7 +30,7 @@ const { src, alt, sizes, aspect = "landscape", lightbox = false, objectPosition 
       src={src}
       alt={alt}
       formats={["avif", "webp"]}
-      widths={[480, 800, 1200]}
+      widths={[480, 800, 1200, 1600]}
       sizes={sizes}
       class="plate-image"
       style={objectPosition ? { objectPosition } : undefined}

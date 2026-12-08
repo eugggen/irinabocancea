@@ -5,7 +5,13 @@ import { menu, site } from "../content";
 import { url } from "../lib/url";
 ---
 
-<Base title={site.name}>
+<Base
+  title={site.name}
+  pageTitle={site.metaTitle}
+  description={site.description}
+  ogTitle={site.ogTitle}
+  ogDescription={site.ogDescription}
+>
   <h1 class="sr-only">{site.name}</h1>
   <div class="shell shell-home">
     <nav class="menu-hero" aria-label="Secțiuni">

@@ -2,7 +2,6 @@
 import Base from "../../layouts/Base.astro";
 import Story from "../../components/Story.astro";
 import { services, type Service } from "../../content";
-import { proseParagraphs } from "../../lib/prose";
 
 export function getStaticPaths() {
   return services.map((service) => ({
@@ -16,19 +15,10 @@ interface Props {
 }
 
 const { service } = Astro.props;
-const paragraphs = proseParagraphs(service.paragraphs);
 ---
 
 <Base title={service.title}>
   <div class="shell">
-    <Story
-      title={service.title}
-      lead={service.lead}
-      paragraphs={paragraphs}
-      proseSplitAfter={service.proseSplitAfter}
-      images={service.images}
-      imageAlt={service.imageAlt}
-      imageObjectPosition={service.imageObjectPosition}
-    />
+    <Story title={service.title} lead={service.lead} parts={service.parts} imageAlt={service.imageAlt} />
   </div>
 </Base>

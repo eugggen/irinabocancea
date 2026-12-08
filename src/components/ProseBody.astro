@@ -1,4 +1,6 @@
 ---
+import RichText from "./RichText.astro";
+
 interface Props {
   paragraphs: string[];
 }
@@ -10,7 +12,7 @@ const { paragraphs } = Astro.props;
   {
     paragraphs.map((paragraph) => (
       <p class="text-body" data-reveal>
-        {paragraph}
+        <RichText text={paragraph} />
       </p>
     ))
   }
